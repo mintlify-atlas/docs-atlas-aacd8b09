@@ -1,0 +1,60 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "passwddotexe",
+  "projectDescription": "A simple and secure command-line password manager built in C++ with local encrypted storage.",
+  "theme": "aspen",
+  "primaryColor": "#2563eb",
+  "lightColor": "#3b82f6",
+  "darkColor": "#1e40af",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Getting Started",
+        "pages": [
+          "introduction",
+          "installation"
+        ]
+      },
+      {
+        "group": "Usage",
+        "pages": [
+          "usage/quickstart",
+          "usage/commands",
+          "usage/password-generation"
+        ]
+      },
+      {
+        "group": "Core Concepts",
+        "pages": [
+          "concepts/security",
+          "concepts/storage",
+          "concepts/master-password"
+        ]
+      },
+      {
+        "group": "Development",
+        "pages": [
+          "development/architecture",
+          "development/building",
+          "development/contributing"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Secure local password storage with XOR encryption",
+    "Master password protection",
+    "Built-in password generator",
+    "Command-line interface for managing credentials",
+    "Cross-platform support (Windows, Linux, macOS)"
+  ],
+  "publicApiSurface": [
+    "addEntry(account, username, password)",
+    "listEntries()",
+    "retrieveEntry(account)",
+    "deleteEntry(account)",
+    "generatePassword(length)",
+    "loadEntries()",
+    "saveEntries()"
+  ]
+}
