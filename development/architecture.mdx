@@ -1,0 +1,235 @@
+---
+title: Architecture
+description: Understanding the code structure and design of passwddotexe
+---
+
+## Overview
+
+passwddotexe is a CLI password manager built with C++ using a monolithic architecture. The application consists of three main source files that work together to provide secure password storage and management.
+
+## Project structure
+
+The codebase follows a simple but effective organization:
+
+```
+source/
+├── main.cpp              # Application entry point and CLI interface
+├── PasswordManager.h     # Header file with class and struct definitions
+├── PasswordManager.cpp   # Implementation of password management logic
+├── makefile             # Build script for Unix-based systems
+└── build.bat            # Build script for Windows
+```
+
+### File responsibilities
+
+<Accordion title="main.cpp - Entry point and user interface">
+  The main.cpp file (main.cpp:1-91) handles:
+  - Master password authentication
+  - Interactive menu-driven CLI
+  - User input handling for all operations
+  - Password manager initialization and lifecycle
+  
+  The application presents a simple menu with 6 options for managing passwords, generating secure passwords, and exiting the application.
+</Accordion>
+
+<Accordion title="PasswordManager.h - Core definitions">
+  The header file (PasswordManager.h:1-57) defines:
+  - `PasswordEntry` struct for storing individual password records
+  - `PasswordManager` class with all public and private members
+  - Method signatures for CRUD operations
+  - XOR encryption/decryption function declaration
+</Accordion>
+
+<Accordion title="PasswordManager.cpp - Business logic">
+  The implementation file (PasswordManager.cpp:1-115) contains:
+  - Constructor with random seed initialization
+  - File I/O operations for loading and saving encrypted data
+  - CRUD operations (add, list, retrieve, delete)
+  - XOR encryption/decryption implementation
+  - Secure password generation algorithm
+</Accordion>
+
+## Data structures
+
+### PasswordEntry struct
+
+The `PasswordEntry` struct (PasswordManager.h:14-20) is a simple data container that represents a single password record:
+
+```cpp
+struct PasswordEntry {
+    string account;   // Account name (e.g., "Gmail", "GitHub")
+    string username;  // Associated username or email
+    string password;  // The actual password (stored encrypted on disk)
+};
+```
+
+<Note>
+  The `PasswordEntry` struct uses plain strings for in-memory storage. Passwords are only encrypted when written to disk using the master password as the encryption key.
+</Note>
+
+## PasswordManager class
+
+The `PasswordManager` class (PasswordManager.h:24-52) is the core component that handles all password management operations.
+
+### Private members
+
+```cpp
+vector<PasswordEntry> entries;  // In-memory storage of all password entries
+string filename;                 // Path to the encrypted data file
+string masterPassword;           // User's master password (encryption key)
+```
+
+The class maintains a vector of password entries in memory and uses the master password for XOR encryption when persisting data to disk.
+
+### Constructor
+
+```cpp
+PasswordManager(const string &file, const string &masterPwd);
+```
+
+Initializes the password manager with:
+- **file**: Path to the data file (typically "savefile.dat")
+- **masterPwd**: Master password for encryption/decryption
+
+The constructor also seeds the random number generator for password generation (PasswordManager.cpp:8-13).
+
+### File operations
+
+<Steps>
+  <Step title="Load entries from disk">
+    ```cpp
+    bool loadEntries();
+    ```
+    
+    Reads the encrypted data file and populates the `entries` vector. Uses the pipe character `|` as a field delimiter and decrypts passwords using XOR with the master password (PasswordManager.cpp:23-49).
+    
+    Returns `true` even if the file doesn't exist (first run scenario).
+  </Step>
+  
+  <Step title="Save entries to disk">
+    ```cpp
+    bool saveEntries();
+    ```
+    
+    Encrypts all password entries using XOR and writes them to the data file in the format:
+    ```
+    account|username|encrypted_password
+    ```
+    
+    Returns `false` if the file cannot be opened for writing (PasswordManager.cpp:51-64).
+  </Step>
+</Steps>
+
+### CRUD operations
+
+<Accordion title="Add entry">
+  ```cpp
+  void addEntry(const string &account, const string &username, const string &password);
+  ```
+  
+  Creates a new `PasswordEntry` and adds it to the entries vector. Automatically saves to disk after adding (PasswordManager.cpp:66-73).
+</Accordion>
+
+<Accordion title="List entries">
+  ```cpp
+  void listEntries() const;
+  ```
+  
+  Displays all stored account names to the console. Does not reveal usernames or passwords for security (PasswordManager.cpp:75-84).
+</Accordion>
+
+<Accordion title="Retrieve entry">
+  ```cpp
+  bool retrieveEntry(const string &account, PasswordEntry &entry) const;
+  ```
+  
+  Searches for an entry by account name. If found, populates the provided `entry` reference and returns `true` (PasswordManager.cpp:86-94).
+</Accordion>
+
+<Accordion title="Delete entry">
+  ```cpp
+  bool deleteEntry(const string &account);
+  ```
+  
+  Removes the entry matching the account name from the vector. Automatically saves changes to disk. Returns `true` if the entry was found and deleted (PasswordManager.cpp:96-105).
+</Accordion>
+
+### Security features
+
+#### XOR encryption/decryption
+
+```cpp
+std::string xorEncryptDecrypt(const std::string &data, const std::string &key);
+```
+
+This private method (PasswordManager.cpp:15-21) implements simple XOR cipher encryption:
+
+- Uses the master password as the encryption key
+- Applies XOR operation to each character in the data
+- Key is repeated cyclically for data longer than the key
+- Same function works for both encryption and decryption (XOR is symmetric)
+
+<Note>
+  XOR encryption provides basic obfuscation but is not cryptographically secure. For production use, consider implementing AES-256 encryption.
+</Note>
+
+#### Password generation
+
+```cpp
+string generatePassword(int length) const;
+```
+
+Generates a cryptographically random password (PasswordManager.cpp:107-114) using:
+
+- Character set: lowercase, uppercase, digits, and special symbols
+- Configurable length specified by the user
+- Random selection using `std::rand()` seeded in the constructor
+
+```cpp
+const std::string chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()";
+```
+
+## Data flow
+
+The typical flow of data through the application:
+
+<Steps>
+  <Step title="Application startup">
+    User enters master password → `PasswordManager` instance created → `loadEntries()` reads and decrypts savefile.dat
+  </Step>
+  
+  <Step title="User operations">
+    User selects menu option → main.cpp calls appropriate `PasswordManager` method → Data updated in memory vector
+  </Step>
+  
+  <Step title="Data persistence">
+    After add/delete operations → `saveEntries()` encrypts and writes all entries to disk
+  </Step>
+  
+  <Step title="Application exit">
+    User selects exit → Program terminates (data already saved during operations)
+  </Step>
+</Steps>
+
+## Design considerations
+
+### Monolithic architecture
+
+The application uses a single `PasswordManager` class to handle all operations (PasswordManager.h:22-24 comment). This monolithic approach:
+
+- **Advantages**: Simple, easy to understand, minimal dependencies
+- **Trade-offs**: Harder to extend with new features, tightly coupled concerns
+
+### In-memory storage
+
+All entries are loaded into memory at startup:
+
+- **Advantages**: Fast access, simple implementation
+- **Trade-offs**: Not suitable for very large password databases, data only in memory while running
+
+### File format
+
+Uses a simple pipe-delimited text format:
+
+- **Advantages**: Human-readable when decrypted, easy to debug
+- **Trade-offs**: No versioning, harder to extend with new fields

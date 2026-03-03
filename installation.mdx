@@ -1,0 +1,216 @@
+---
+title: Installation
+description: Build and install passwddotexe on Windows, Linux, and macOS
+---
+
+# Installation
+
+passwddotexe is built from source using the included build scripts. The only requirement is a C++ compiler that supports C++11 or later.
+
+## Prerequisites
+
+Before building passwddotexe, ensure you have a C++ compiler installed:
+
+- **Linux/macOS**: `g++` (usually pre-installed or available via package manager)
+- **Windows**: MinGW-w64 or any C++ compiler with `g++` support
+
+<Note>
+The project uses standard C++ libraries only, so no additional dependencies are required.
+</Note>
+
+## Building on Linux and macOS
+
+<Steps>
+  <Step title="Verify g++ is installed">
+    Check that you have `g++` and `make` installed on your system:
+    
+    ```bash
+    g++ --version
+    make --version
+    ```
+    
+    If not installed, use your package manager:
+    
+    <CodeGroup>
+    ```bash Ubuntu/Debian
+    sudo apt update
+    sudo apt install g++ make
+    ```
+    
+    ```bash macOS
+    # Install Xcode Command Line Tools
+    xcode-select --install
+    
+    # Or use Homebrew
+    brew install gcc make
+    ```
+    
+    ```bash Fedora/RHEL
+    sudo dnf install gcc-c++ make
+    ```
+    
+    ```bash Arch Linux
+    sudo pacman -S gcc make
+    ```
+    </CodeGroup>
+  </Step>
+  
+  <Step title="Clone or download the source code">
+    Navigate to your desired installation directory:
+    
+    ```bash
+    cd ~/projects
+    git clone <repository-url>
+    cd passwddotexe
+    ```
+  </Step>
+  
+  <Step title="Build the project">
+    Use the provided Makefile to compile the project:
+    
+    ```bash
+    make
+    ```
+    
+    The Makefile contains the following build configuration:
+    
+    ```makefile makefile
+    # Compiler
+    CXX = g++
+    
+    # Target executable
+    TARGET = passwddotexe.exe
+    
+    # Source files
+    SRCS = main.cpp PasswordManager.cpp
+    
+    # Default rule
+    all:
+    	$(CXX) $(SRCS) -o $(TARGET)
+    ```
+    
+    This will compile `main.cpp` and `PasswordManager.cpp` into the executable `passwddotexe.exe`.
+  </Step>
+  
+  <Step title="Run the application">
+    Execute the built binary:
+    
+    ```bash
+    ./passwddotexe.exe
+    ```
+    
+    You'll be prompted to enter your master password to begin using the password manager.
+  </Step>
+</Steps>
+
+<Note>
+To clean up build artifacts, run `make clean` which removes the compiled executable.
+</Note>
+
+## Building on Windows
+
+<Steps>
+  <Step title="Install MinGW-w64">
+    Download and install MinGW-w64 from [mingw-w64.org](https://www.mingw-w64.org/) or use a package manager like Chocolatey:
+    
+    ```powershell
+    choco install mingw
+    ```
+    
+    Verify the installation:
+    
+    ```cmd
+    g++ --version
+    ```
+  </Step>
+  
+  <Step title="Navigate to the project directory">
+    Open Command Prompt or PowerShell and navigate to the source directory:
+    
+    ```cmd
+    cd C:\path\to\passwddotexe
+    ```
+  </Step>
+  
+  <Step title="Run the build script">
+    Use the provided `build.bat` script to compile the project:
+    
+    ```cmd
+    build.bat
+    ```
+    
+    The build script contains:
+    
+    ```batch build.bat
+    @echo off
+    g++ main.cpp PasswordManager.cpp -o passwddotexe.exe
+    echo Build complete: passwddotexe.exe
+    pause
+    ```
+    
+    This compiles both source files and creates `passwddotexe.exe`.
+  </Step>
+  
+  <Step title="Run the application">
+    Execute the compiled program:
+    
+    ```cmd
+    passwddotexe.exe
+    ```
+    
+    Enter your master password when prompted to start managing your passwords.
+  </Step>
+</Steps>
+
+<Warning>
+Make sure `g++` is in your system PATH. If you get a "g++ is not recognized" error, you need to add MinGW's bin directory to your PATH environment variable.
+</Warning>
+
+## Manual build (all platforms)
+
+If you prefer to build manually without using the provided scripts, you can compile directly with g++:
+
+```bash
+g++ main.cpp PasswordManager.cpp -o passwddotexe.exe
+```
+
+This command:
+- Compiles both source files (`main.cpp` and `PasswordManager.cpp`)
+- Links them together
+- Outputs the executable as `passwddotexe.exe`
+
+## Troubleshooting
+
+### "Permission denied" error on Linux/macOS
+
+If you get a permission error when running the executable, make it executable:
+
+```bash
+chmod +x passwddotexe.exe
+./passwddotexe.exe
+```
+
+### Compiler errors
+
+Ensure your compiler supports C++11 or later. If you encounter issues, try explicitly specifying the C++ standard:
+
+```bash
+g++ -std=c++11 main.cpp PasswordManager.cpp -o passwddotexe.exe
+```
+
+### Missing header files
+
+passwddotexe uses only standard C++ library headers:
+- `<string>`
+- `<vector>`
+- `<iostream>`
+- `<fstream>`
+- `<sstream>`
+- `<cstdlib>`
+- `<ctime>`
+
+These should be available with any standard C++ compiler installation.
+
+## Next steps
+
+Now that you've built passwddotexe, you're ready to start managing your passwords securely. Launch the application and create your first password entry!

@@ -1,0 +1,287 @@
+---
+title: Building from source
+description: Compile passwddotexe on Windows, Linux, and macOS
+---
+
+## Prerequisites
+
+Before building passwddotexe, ensure you have a C++ compiler installed on your system.
+
+<Accordion title="Windows">
+  Install MinGW-w64 or use MSVC (Microsoft Visual C++)
+  
+  For MinGW:
+  1. Download from [mingw-w64.org](https://mingw-w64.org/)
+  2. Add the `bin` directory to your PATH environment variable
+  3. Verify installation:
+     ```bash
+     g++ --version
+     ```
+</Accordion>
+
+<Accordion title="Linux">
+  Most distributions come with GCC pre-installed. If not:
+  
+  **Ubuntu/Debian:**
+  ```bash
+  sudo apt update
+  sudo apt install build-essential
+  ```
+  
+  **Fedora/RHEL:**
+  ```bash
+  sudo dnf install gcc-c++ make
+  ```
+  
+  **Arch Linux:**
+  ```bash
+  sudo pacman -S base-devel
+  ```
+</Accordion>
+
+<Accordion title="macOS">
+  Install Xcode Command Line Tools:
+  
+  ```bash
+  xcode-select --install
+  ```
+  
+  Or install via Homebrew:
+  ```bash
+  brew install gcc
+  ```
+</Accordion>
+
+## Quick start
+
+<CodeGroup>
+```bash Unix (Linux/macOS)
+# Clone the repository
+git clone <repository-url>
+cd passwddotexe
+
+# Build the project
+make
+
+# Run the executable
+./passwddotexe.exe
+```
+
+```bash Windows
+# Clone the repository
+git clone <repository-url>
+cd passwddotexe
+
+# Build the project
+build.bat
+
+# Run the executable
+passwddotexe.exe
+```
+</CodeGroup>
+
+## Build process
+
+### Unix-based systems (Linux/macOS)
+
+The project includes a makefile (makefile:1-17) for easy compilation:
+
+<Steps>
+  <Step title="Build the executable">
+    ```bash
+    make
+    ```
+    
+    This compiles both source files and creates `passwddotexe.exe`:
+    ```makefile
+    g++ main.cpp PasswordManager.cpp -o passwddotexe.exe
+    ```
+  </Step>
+  
+  <Step title="Run the application">
+    ```bash
+    ./passwddotexe.exe
+    ```
+  </Step>
+  
+  <Step title="Clean build artifacts (optional)">
+    ```bash
+    make clean
+    ```
+    
+    Removes the compiled executable.
+  </Step>
+</Steps>
+
+### Windows
+
+For Windows users, a batch script (build.bat:1-5) simplifies the build process:
+
+<Steps>
+  <Step title="Run the build script">
+    Double-click `build.bat` in File Explorer, or run from Command Prompt:
+    ```bash
+    build.bat
+    ```
+    
+    The script executes:
+    ```batch
+    g++ main.cpp PasswordManager.cpp -o passwddotexe.exe
+    echo Build complete: passwddotexe.exe
+    pause
+    ```
+  </Step>
+  
+  <Step title="Run the application">
+    ```bash
+    passwddotexe.exe
+    ```
+  </Step>
+  
+  <Step title="Clean build artifacts (optional)">
+    ```bash
+    clean.bat
+    ```
+    
+    Removes the compiled executable.
+  </Step>
+</Steps>
+
+## Manual compilation
+
+If you prefer to compile manually without using the build scripts:
+
+```bash
+g++ main.cpp PasswordManager.cpp -o passwddotexe.exe
+```
+
+This command:
+- Compiles both `main.cpp` and `PasswordManager.cpp`
+- Links them into a single executable
+- Outputs the binary as `passwddotexe.exe`
+
+<Note>
+  The `.exe` extension is used on all platforms for consistency, even on Linux/macOS where it's not required.
+</Note>
+
+## Build configuration
+
+### Compiler settings
+
+The default build uses minimal compiler flags for simplicity. You can customize the build by modifying the makefile:
+
+```makefile
+# Compiler
+CXX = g++
+
+# Compiler flags (optional)
+CXXFLAGS = -Wall -Wextra -std=c++11 -O2
+
+# Target executable
+TARGET = passwddotexe.exe
+
+# Source files
+SRCS = main.cpp PasswordManager.cpp
+
+# Build rule
+all:
+	$(CXX) $(CXXFLAGS) $(SRCS) -o $(TARGET)
+```
+
+#### Recommended flags
+
+- `-Wall -Wextra`: Enable additional compiler warnings
+- `-std=c++11`: Use C++11 standard (or higher)
+- `-O2`: Enable optimizations for better performance
+- `-g`: Include debug symbols for debugging
+
+### Debug build
+
+For development and debugging:
+
+```bash
+g++ -g -Wall -Wextra main.cpp PasswordManager.cpp -o passwddotexe.exe
+```
+
+### Release build
+
+For optimized production builds:
+
+```bash
+g++ -O3 -DNDEBUG main.cpp PasswordManager.cpp -o passwddotexe.exe
+```
+
+## Troubleshooting
+
+<Accordion title="g++ command not found">
+  **Problem**: The compiler is not installed or not in your PATH.
+  
+  **Solution**:
+  - Verify g++ is installed: `g++ --version`
+  - On Windows, ensure MinGW's bin directory is in your PATH
+  - On Linux/macOS, install build tools (see Prerequisites)
+</Accordion>
+
+<Accordion title="Permission denied when running executable">
+  **Problem**: The executable doesn't have execute permissions (Unix systems).
+  
+  **Solution**:
+  ```bash
+  chmod +x passwddotexe.exe
+  ./passwddotexe.exe
+  ```
+</Accordion>
+
+<Accordion title="Compilation errors about missing files">
+  **Problem**: Source files are not in the current directory.
+  
+  **Solution**:
+  - Ensure you're in the project root directory
+  - Verify all source files exist:
+    - main.cpp
+    - PasswordManager.cpp
+    - PasswordManager.h
+</Accordion>
+
+<Accordion title="Linker errors">
+  **Problem**: Undefined references or duplicate symbols.
+  
+  **Solution**:
+  - Ensure you're compiling both .cpp files
+  - Clean build artifacts and rebuild: `make clean && make`
+  - Check that PasswordManager.h is not accidentally compiled as a source file
+</Accordion>
+
+## Cross-compilation
+
+To compile for a different platform:
+
+### From Linux to Windows
+
+```bash
+# Install MinGW cross-compiler
+sudo apt install mingw-w64
+
+# Compile for Windows
+x86_64-w64-mingw32-g++ main.cpp PasswordManager.cpp -o passwddotexe.exe
+```
+
+### Static linking
+
+For maximum portability (no runtime dependencies):
+
+```bash
+g++ -static main.cpp PasswordManager.cpp -o passwddotexe.exe
+```
+
+<Note>
+  Static linking significantly increases the executable size but ensures the binary runs on systems without the required shared libraries.
+</Note>
+
+## Next steps
+
+After successfully building the project:
+
+1. Run the application and set up your master password
+2. Explore the source code to understand the architecture
+3. Consider contributing improvements or new features

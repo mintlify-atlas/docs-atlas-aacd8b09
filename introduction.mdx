@@ -1,0 +1,114 @@
+---
+title: Introduction
+description: A secure command-line password manager built in C++ with XOR encryption and master password protection
+---
+
+# Welcome to passwddotexe
+
+A simple and secure command-line password manager built in C++. passwddotexe allows you to securely manage your passwords locally with encryption, demonstrating essential C++ skills like file handling, encryption, and command-line interface design.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="XOR encryption" icon="lock">
+    All passwords are encrypted using XOR cipher with your master password as the key before being stored in the local data file.
+  </Card>
+  
+  <Card title="Master password protection" icon="shield">
+    Access to your password vault is secured with a master password that you set on first run.
+  </Card>
+  
+  <Card title="Password generator" icon="key">
+    Built-in random password generator supporting customizable length with alphanumeric and special characters.
+  </Card>
+  
+  <Card title="CLI interface" icon="terminal">
+    Simple, intuitive command-line menu for adding, viewing, retrieving, and deleting password entries.
+  </Card>
+  
+  <Card title="Cross-platform" icon="laptop">
+    Supports building and running on Windows, Linux, and macOS with included build scripts.
+  </Card>
+  
+  <Card title="Local storage" icon="database">
+    All data is stored locally on your machine in an encrypted file, giving you full control.
+  </Card>
+</CardGroup>
+
+## How it works
+
+passwddotexe uses a straightforward but effective approach to password management:
+
+<Steps>
+  <Step title="Master password authentication">
+    When you launch the application, you're prompted to enter your master password. This password is used to encrypt and decrypt all stored credentials.
+    
+    ```cpp main.cpp
+    std::string masterPassword;
+    std::cout << "Enter master password: ";
+    std::getline(std::cin, masterPassword);
+    
+    PasswordManager pm("savefile.dat", masterPassword);
+    pm.loadEntries();
+    ```
+  </Step>
+  
+  <Step title="XOR encryption">
+    The password manager uses XOR encryption to secure your passwords before storing them. While simple, XOR provides basic encryption that's fast and cross-platform compatible.
+    
+    ```cpp PasswordManager.cpp
+    std::string PasswordManager::xorEncryptDecrypt(const std::string &data, const std::string &key) {
+        std::string result = data;
+        for (size_t i = 0; i < data.size(); i++) {
+            result[i] = data[i] ^ key[i % key.size()];
+        }
+        return result;
+    }
+    ```
+  </Step>
+  
+  <Step title="Local file storage">
+    Entries are stored in a local `savefile.dat` file with pipe-delimited fields. The password field is encrypted, while account names and usernames are stored in plaintext for easy retrieval.
+    
+    ```cpp PasswordManager.cpp
+    bool PasswordManager::saveEntries() {
+        std::ofstream file(filename, std::ios::trunc);
+        for (const auto &entry : entries) {
+            std::string encryptedPassword = xorEncryptDecrypt(entry.password, masterPassword);
+            file << entry.account << "|" << entry.username << "|" << encryptedPassword << "\n";
+        }
+        file.close();
+        return true;
+    }
+    ```
+  </Step>
+  
+  <Step title="Interactive menu">
+    A simple text-based menu provides access to all password management operations:
+    - Add new password entries (manual or auto-generated)
+    - List all stored accounts
+    - Retrieve credentials for a specific account
+    - Delete entries
+    - Generate random passwords
+  </Step>
+</Steps>
+
+## Core data structure
+
+The application uses a simple struct to represent each password entry:
+
+```cpp PasswordManager.h
+struct PasswordEntry {
+    string account;
+    string username;
+    string password;
+};
+```
+
+<Note>
+passwddotexe uses XOR encryption which provides basic security. For production use cases requiring stronger encryption, consider implementing AES or other industry-standard encryption algorithms.
+</Note>
+
+## What's next?
+
+Ready to get started? Follow the [installation guide](/installation) to build passwddotexe on your system.

@@ -1,0 +1,337 @@
+---
+title: Contributing
+description: Guidelines for contributing to passwddotexe
+---
+
+## Welcome contributors
+
+Thank you for your interest in contributing to passwddotexe! This guide will help you get started with contributing to the project, whether you're fixing bugs, adding features, or improving documentation.
+
+## Getting started
+
+<Steps>
+  <Step title="Fork and clone the repository">
+    ```bash
+    # Fork the repository on GitHub, then clone your fork
+    git clone https://github.com/YOUR_USERNAME/passwddotexe.git
+    cd passwddotexe
+    ```
+  </Step>
+  
+  <Step title="Build the project">
+    Follow the [build instructions](/development/building) to compile the project:
+    
+    ```bash
+    # Unix/Linux/macOS
+    make
+    
+    # Windows
+    build.bat
+    ```
+  </Step>
+  
+  <Step title="Create a feature branch">
+    ```bash
+    git checkout -b feature/your-feature-name
+    ```
+    
+    Use descriptive branch names:
+    - `feature/add-aes-encryption`
+    - `fix/memory-leak-in-save`
+    - `docs/improve-readme`
+  </Step>
+  
+  <Step title="Make your changes">
+    Write clean, well-documented code following the project's coding standards.
+  </Step>
+  
+  <Step title="Test your changes">
+    Build and run the application to ensure your changes work correctly:
+    
+    ```bash
+    # Test various scenarios
+    ./passwddotexe.exe
+    ```
+  </Step>
+  
+  <Step title="Commit and push">
+    ```bash
+    git add .
+    git commit -m "Add: descriptive commit message"
+    git push origin feature/your-feature-name
+    ```
+  </Step>
+  
+  <Step title="Open a pull request">
+    Go to GitHub and create a pull request from your branch to the main repository.
+  </Step>
+</Steps>
+
+## Coding standards
+
+To maintain code quality and consistency, please follow these guidelines:
+
+### Code style
+
+<Accordion title="Naming conventions">
+  - **Classes**: PascalCase (`PasswordManager`, `PasswordEntry`)
+  - **Functions/Methods**: camelCase (`loadEntries`, `addEntry`, `xorEncryptDecrypt`)
+  - **Variables**: camelCase (`masterPassword`, `filename`, `entries`)
+  - **Constants**: UPPER_SNAKE_CASE or const variables
+  - **Files**: Match the class name (PasswordManager.h, PasswordManager.cpp)
+</Accordion>
+
+<Accordion title="Formatting">
+  - **Indentation**: 4 spaces (no tabs)
+  - **Braces**: Opening brace on same line for functions
+  - **Line length**: Keep lines under 100 characters when possible
+  - **Comments**: Use `//` for single-line, `/* */` for multi-line
+  
+  Example:
+  ```cpp
+  bool PasswordManager::saveEntries() {
+      std::ofstream file(filename, std::ios::trunc);
+      if (!file.is_open()) {
+          std::cerr << "Failed to open file for writing." << std::endl;
+          return false;
+      }
+      // Process entries...
+      return true;
+  }
+  ```
+</Accordion>
+
+<Accordion title="Header files">
+  - Use header guards: `#ifndef`, `#define`, `#endif`
+  - Keep declarations in .h files, implementations in .cpp files
+  - Include only necessary headers
+  - Group includes: standard library, then project headers
+  
+  ```cpp
+  #ifndef PASSWORDMANAGER_H
+  #define PASSWORDMANAGER_H
+  
+  #include <string>
+  #include <vector>
+  
+  // Class declarations...
+  
+  #endif
+  ```
+</Accordion>
+
+### Best practices
+
+- **Error handling**: Check return values and handle errors gracefully
+- **Memory management**: Avoid memory leaks, use RAII principles
+- **Comments**: Explain why, not what (code should be self-documenting)
+- **Functions**: Keep functions focused on a single responsibility
+- **Constants**: Use `const` for values that shouldn't change
+
+## Contribution areas
+
+Here are some ways you can contribute:
+
+### Bug fixes
+
+If you find a bug:
+
+1. Check if an issue already exists
+2. If not, create a new issue describing the bug
+3. Include steps to reproduce, expected behavior, and actual behavior
+4. Submit a pull request with the fix
+
+### Feature development
+
+Some ideas for new features:
+
+<CardGroup cols={2}>
+  <Card title="Enhanced encryption" icon="lock">
+    Replace XOR encryption with AES-256 for better security
+  </Card>
+  
+  <Card title="Password strength checker" icon="shield-check">
+    Analyze password strength when adding entries
+  </Card>
+  
+  <Card title="Import/Export" icon="file-export">
+    Support for importing from or exporting to other password managers
+  </Card>
+  
+  <Card title="Search functionality" icon="magnifying-glass">
+    Search entries by account name or username
+  </Card>
+  
+  <Card title="Password history" icon="clock-rotate-left">
+    Track password changes over time
+  </Card>
+  
+  <Card title="Auto-lock timer" icon="timer">
+    Automatically lock after inactivity
+  </Card>
+</CardGroup>
+
+### Documentation improvements
+
+- Fix typos or clarify existing documentation
+- Add code examples
+- Improve installation or build instructions
+- Create tutorials or guides
+
+### Testing
+
+- Test the application on different platforms
+- Report compatibility issues
+- Suggest edge cases that should be handled
+
+## Pull request guidelines
+
+### Before submitting
+
+<Steps>
+  <Step title="Test thoroughly">
+    - Build successfully on your platform
+    - Test all affected functionality
+    - Verify no regressions in existing features
+  </Step>
+  
+  <Step title="Update documentation">
+    - Update README.md if needed
+    - Add comments to complex code
+    - Update relevant documentation pages
+  </Step>
+  
+  <Step title="Write clear commit messages">
+    Use conventional commit format:
+    - `Add: new feature or functionality`
+    - `Fix: bug fix`
+    - `Update: improvements to existing features`
+    - `Refactor: code restructuring without behavior change`
+    - `Docs: documentation changes`
+    
+    Example:
+    ```
+    Add: AES-256 encryption for password storage
+    
+    - Replace XOR with OpenSSL AES-256-CBC
+    - Add salt generation and storage
+    - Update file format to include encryption metadata
+    - Maintain backward compatibility with XOR format
+    ```
+  </Step>
+</Steps>
+
+### PR description template
+
+When opening a pull request, include:
+
+```markdown
+## Description
+Brief description of what this PR does.
+
+## Changes
+- List of specific changes made
+- Any new files added or removed
+- Breaking changes (if any)
+
+## Testing
+- How you tested the changes
+- Platforms tested on
+- Test cases covered
+
+## Related Issues
+Closes #123
+```
+
+## Code review process
+
+1. **Submission**: You submit a pull request
+2. **Review**: Maintainers review your code and may request changes
+3. **Discussion**: Address feedback and make necessary updates
+4. **Approval**: Once approved, your PR will be merged
+5. **Recognition**: Your contribution will be acknowledged!
+
+<Note>
+  Be patient during the review process. Maintainers may be busy, but they will get to your PR.
+</Note>
+
+## Security contributions
+
+If you discover a security vulnerability:
+
+<Warning>
+  **Do not** open a public issue. Instead, contact the maintainers privately to report the vulnerability.
+</Warning>
+
+Security reports should include:
+- Description of the vulnerability
+- Steps to reproduce
+- Potential impact
+- Suggested fix (if you have one)
+
+## Architecture improvements
+
+When proposing architectural changes:
+
+1. Open an issue first to discuss the proposed changes
+2. Explain the problem you're solving
+3. Describe your proposed solution
+4. Discuss trade-offs and alternatives
+5. Wait for feedback before implementing
+
+### Example architectural improvements
+
+- Separate encryption logic into its own class
+- Add a FileHandler class for file I/O operations
+- Implement a factory pattern for different encryption methods
+- Add a configuration system for customizable settings
+
+## Development tips
+
+### Debugging
+
+Compile with debug symbols:
+```bash
+g++ -g main.cpp PasswordManager.cpp -o passwddotexe.exe
+```
+
+Use GDB for debugging:
+```bash
+gdb ./passwddotexe.exe
+```
+
+### Testing encryption changes
+
+1. Create a test data file with known passwords
+2. Verify encryption/decryption produces correct results
+3. Test with various master password lengths
+4. Ensure backward compatibility if changing format
+
+### Working with the file format
+
+The current format is:
+```
+account|username|encrypted_password
+```
+
+If you modify the file format:
+- Consider backward compatibility
+- Add version detection if needed
+- Update the `loadEntries()` and `saveEntries()` methods
+
+## Getting help
+
+If you need help:
+
+- Check existing issues and pull requests
+- Review the [architecture documentation](/development/architecture)
+- Ask questions in your pull request or issue
+- Be specific about what you're trying to accomplish
+
+## Recognition
+
+All contributors will be recognized in the project. Your contributions, big or small, are valuable and appreciated!
+
+## License
+
+By contributing to passwddotexe, you agree that your contributions will be licensed under the same license as the project (MIT License).

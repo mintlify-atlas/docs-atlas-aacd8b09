@@ -1,0 +1,132 @@
+---
+title: Quick start
+description: Get started with passwddotexe in under 5 minutes
+---
+
+This guide will help you go from building the application to storing your first password in the password manager.
+
+## Prerequisites
+
+Before you begin, ensure you have:
+
+- A C++ compiler (g++ or clang)
+- Basic familiarity with the command line
+- The passwddotexe source code downloaded
+
+## Building the application
+
+Navigate to the source directory and compile the application:
+
+```bash
+g++ -o passwd main.cpp PasswordManager.cpp
+```
+
+This creates an executable named `passwd` in your current directory.
+
+<Note>
+The application uses XOR encryption with your master password to protect stored credentials in `savefile.dat`.
+</Note>
+
+## Getting started
+
+<Steps>
+
+<Step title="Launch the application">
+  Run the executable from your terminal:
+  
+  ```bash
+  ./passwd
+  ```
+  
+  You'll be prompted to enter a master password:
+  
+  ```
+  Enter master password:
+  ```
+  
+  <Tip>
+  Choose a strong master password - this encrypts all your stored passwords. If you forget it, you won't be able to decrypt your saved entries.
+  </Tip>
+</Step>
+
+<Step title="Enter your master password">
+  Type your master password and press Enter. This password:
+  
+  - Encrypts all stored passwords using XOR encryption
+  - Must be entered each time you launch the application
+  - Is never stored on disk
+  
+  After entering your master password, you'll see the main menu:
+  
+  ```
+  ===== Password Manager Menu =====
+  
+  1. Add a new entry
+  2. List all accounts
+  3. Retrieve an entry
+  4. Delete an entry
+  5. Generate a random password
+  6. Exit
+  Enter your choice:
+  ```
+</Step>
+
+<Step title="Add your first password entry">
+  To add your first password entry:
+  
+  1. Enter `1` to select "Add a new entry"
+  2. Provide the account name (e.g., "Gmail", "GitHub", "Banking")
+  3. Enter the username or email
+  4. Enter the password, or leave blank to generate a secure random password
+  
+  **Example interaction:**
+  
+  ```
+  Enter your choice: 1
+  Enter account name (e.g., Gmail): GitHub
+  Enter username: johndoe@example.com
+  Enter password (or leave blank to generate one):
+  Generated password: aB9$xK2@pL5#qR8
+  Entry added successfully.
+  ```
+  
+  <Note>
+  If you leave the password field blank, the system automatically generates a 12-character random password using uppercase, lowercase, numbers, and special characters.
+  </Note>
+</Step>
+
+<Step title="Verify your entry">
+  To confirm your password was saved:
+  
+  1. Enter `2` to list all accounts
+  2. You'll see your stored account names:
+  
+  ```
+  Enter your choice: 2
+  
+  Stored accounts:
+  - GitHub
+  ```
+</Step>
+
+</Steps>
+
+## What happens behind the scenes
+
+When you add an entry, passwddotexe:
+
+1. Creates a `PasswordEntry` struct with your account, username, and password (main.cpp:53)
+2. Encrypts the password using XOR encryption with your master password (PasswordManager.cpp:15-21)
+3. Saves the entry to `savefile.dat` with pipe-delimited fields (PasswordManager.cpp:58-60)
+4. Stores it in the format: `account|username|encrypted_password`
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Explore all commands" icon="terminal" href="/usage/commands">
+    Learn about all available menu options and operations
+  </Card>
+  <Card title="Generate passwords" icon="key" href="/usage/password-generation">
+    Master the password generation feature for stronger security
+  </Card>
+</CardGroup>

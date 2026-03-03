@@ -1,0 +1,363 @@
+---
+title: Command reference
+description: Complete guide to all passwddotexe menu options and operations
+---
+
+passwddotexe provides six menu options for managing your password vault. This reference documents each command with usage examples and expected output.
+
+## Menu structure
+
+The main menu appears after you enter your master password:
+
+```
+===== Password Manager Menu =====
+
+1. Add a new entry
+2. List all accounts
+3. Retrieve an entry
+4. Delete an entry
+5. Generate a random password
+6. Exit
+Enter your choice:
+```
+
+## Command overview
+
+| Option | Command | Description |
+|--------|---------|-------------|
+| 1 | Add a new entry | Store a new account with username and password |
+| 2 | List all accounts | Display all stored account names |
+| 3 | Retrieve an entry | View credentials for a specific account |
+| 4 | Delete an entry | Remove an account from the vault |
+| 5 | Generate a random password | Create a secure random password |
+| 6 | Exit | Save and close the password manager |
+
+---
+
+## 1. Add a new entry
+
+Stores a new password entry in your vault with account name, username, and password.
+
+### Usage
+
+From the main menu, enter `1` and follow the prompts:
+
+```
+Enter your choice: 1
+Enter account name (e.g., Gmail): 
+Enter username: 
+Enter password (or leave blank to generate one):
+```
+
+### Parameters
+
+<ParamField path="account" type="string" required>
+  The name of the account or service (e.g., "Gmail", "GitHub", "Banking"). Used as the unique identifier for retrieval and deletion.
+</ParamField>
+
+<ParamField path="username" type="string" required>
+  The username, email, or account identifier for login.
+</ParamField>
+
+<ParamField path="password" type="string">
+  The password to store. If left blank, a 12-character random password is automatically generated.
+</ParamField>
+
+### Example: Manual password entry
+
+```
+Enter your choice: 1
+Enter account name (e.g., Gmail): Netflix
+Enter username: user@example.com
+Enter password (or leave blank to generate one): MySecurePass123!
+Entry added successfully.
+```
+
+### Example: Auto-generated password
+
+```
+Enter your choice: 1
+Enter account name (e.g., Gmail): AWS Console
+Enter username: admin@company.com
+Enter password (or leave blank to generate one):
+Generated password: K7#mP2@nQ9$xR5&
+Entry added successfully.
+```
+
+<Note>
+Leaving the password field blank during entry creation triggers automatic password generation using the same algorithm as option 5, with a default length of 12 characters (main.cpp:39-41).
+</Note>
+
+### Implementation details
+
+The `addEntry` function (main.cpp:31-45):
+1. Prompts for account name, username, and password
+2. If password is empty, calls `generatePassword(12)` to create a 12-character password
+3. Displays the generated password
+4. Calls `pm.addEntry()` which encrypts and saves the entry to `savefile.dat`
+
+---
+
+## 2. List all accounts
+
+Displays all account names currently stored in your password vault.
+
+### Usage
+
+```
+Enter your choice: 2
+```
+
+### Example output: With entries
+
+```
+Enter your choice: 2
+
+Stored accounts:
+- Gmail
+- GitHub
+- AWS Console
+- Netflix
+```
+
+### Example output: Empty vault
+
+```
+Enter your choice: 2
+No entries found.
+```
+
+<Tip>
+This command only displays account names, not usernames or passwords. Use option 3 to retrieve full credentials for a specific account.
+</Tip>
+
+### Implementation details
+
+The `listEntries` function (PasswordManager.cpp:75-84):
+- Checks if the entries vector is empty
+- If empty, displays "No entries found."
+- Otherwise, iterates through all entries and displays each account name with a bullet point
+- Does not reveal usernames or passwords for security
+
+---
+
+## 3. Retrieve an entry
+
+Retrieve and display the full credentials (account, username, and password) for a specific account.
+
+### Usage
+
+```
+Enter your choice: 3
+Enter account name to retrieve:
+```
+
+### Parameters
+
+<ParamField path="account" type="string" required>
+  The exact account name to retrieve. Must match an existing entry (case-sensitive).
+</ParamField>
+
+### Example: Successful retrieval
+
+```
+Enter your choice: 3
+Enter account name to retrieve: GitHub
+
+Account: GitHub
+Username: johndoe@example.com
+Password: K7#mP2@nQ9$xR5&
+```
+
+### Example: Account not found
+
+```
+Enter your choice: 3
+Enter account name to retrieve: LinkedIn
+Entry not found.
+```
+
+<Warning>
+Account names are case-sensitive. "github" and "GitHub" are treated as different accounts.
+</Warning>
+
+### Implementation details
+
+The retrieve operation (main.cpp:49-61):
+1. Prompts for the account name
+2. Calls `pm.retrieveEntry(account, entry)` which searches the entries vector
+3. If found, displays account, username, and decrypted password
+4. If not found, displays "Entry not found."
+
+The search algorithm (PasswordManager.cpp:86-94) iterates through all entries and performs string comparison on the account field.
+
+---
+
+## 4. Delete an entry
+
+Permanently removes an account from your password vault.
+
+### Usage
+
+```
+Enter your choice: 4
+Enter account name to delete:
+```
+
+### Parameters
+
+<ParamField path="account" type="string" required>
+  The exact account name to delete. Must match an existing entry (case-sensitive).
+</ParamField>
+
+### Example: Successful deletion
+
+```
+Enter your choice: 4
+Enter account name to delete: Netflix
+Entry deleted successfully.
+```
+
+### Example: Account not found
+
+```
+Enter your choice: 4
+Enter account name to delete: Spotify
+Entry not found.
+```
+
+<Warning>
+Deletion is permanent and cannot be undone. The entry is immediately removed from `savefile.dat`.
+</Warning>
+
+### Implementation details
+
+The delete operation (main.cpp:62-71):
+1. Prompts for the account name
+2. Calls `pm.deleteEntry(account)`
+3. The function searches for the account, removes it from the vector, and saves changes
+4. Returns true on success, false if the account wasn't found
+
+The deletion function (PasswordManager.cpp:96-105) uses an iterator to find and erase the entry, then immediately calls `saveEntries()` to persist the change.
+
+---
+
+## 5. Generate a random password
+
+Generates a cryptographically random password of specified length without storing it.
+
+### Usage
+
+```
+Enter your choice: 5
+Enter desired password length:
+```
+
+### Parameters
+
+<ParamField path="length" type="integer" required>
+  The desired password length. Can be any positive integer. Recommended: 12-20 characters for strong security.
+</ParamField>
+
+### Examples
+
+#### 12-character password
+```
+Enter your choice: 5
+Enter desired password length: 12
+Generated password: aB9$xK2@pL5#
+```
+
+#### 20-character password
+```
+Enter your choice: 5
+Enter desired password length: 20
+Generated password: mK8#pQ2@xR9$nL5&aB3!
+```
+
+#### 8-character password
+```
+Enter your choice: 5
+Enter desired password length: 8
+Generated password: T7@kP2$m
+```
+
+<Tip>
+This command only generates and displays the password - it doesn't store it. To generate and save a password in one step, use option 1 and leave the password field blank.
+</Tip>
+
+### Character set
+
+Generated passwords use a 72-character set including:
+- Lowercase letters: a-z (26 characters)
+- Uppercase letters: A-Z (26 characters)
+- Numbers: 0-9 (10 characters)
+- Special characters: `!@#$%^&*()` (10 characters)
+
+See [Password generation](/usage/password-generation) for detailed information on the generation algorithm.
+
+---
+
+## 6. Exit
+
+Safely exits the password manager application.
+
+### Usage
+
+```
+Enter your choice: 6
+```
+
+### Example
+
+```
+Enter your choice: 6
+Exiting Password Manager.
+```
+
+### Implementation details
+
+The exit command (main.cpp:80-83):
+1. Displays the exit message
+2. Breaks out of the main menu loop
+3. Returns from main, ending the program
+4. All entries are already saved to disk after each operation, so no additional save is needed
+
+<Note>
+passwddotexe automatically saves changes after each add or delete operation, so your data is always persisted to `savefile.dat` even if you exit abruptly.
+</Note>
+
+---
+
+## Error handling
+
+### Invalid menu choice
+
+Entering an invalid option displays an error and returns to the menu:
+
+```
+Enter your choice: 9
+Invalid choice. Please try again.
+
+===== Password Manager Menu =====
+...
+```
+
+### Implementation
+
+The input validation (main.cpp:84-86) catches any choice that isn't 1-6 and displays "Invalid choice. Please try again."
+
+---
+
+## Data persistence
+
+All entries are stored in `savefile.dat` with the following characteristics:
+
+- **Format**: Pipe-delimited text file (`account|username|encrypted_password`)
+- **Encryption**: XOR cipher using your master password as the key
+- **Auto-save**: Changes are saved immediately after add or delete operations
+- **Loading**: Entries are loaded and decrypted when the application starts
+
+<Warning>
+If you enter the wrong master password, entries will be decrypted incorrectly and appear as garbled text. Always use the same master password you used when creating entries.
+</Warning>

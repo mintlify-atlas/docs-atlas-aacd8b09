@@ -1,0 +1,96 @@
+---
+title: Security model
+description: Understanding the XOR encryption implementation and security considerations
+---
+
+## Overview
+
+passwddotexe uses XOR (exclusive OR) encryption to protect passwords stored in the data file. While this provides basic obfuscation, it's important to understand both how it works and its limitations.
+
+## XOR encryption implementation
+
+The encryption is handled by the `xorEncryptDecrypt` function in `PasswordManager.cpp:15-21`:
+
+```cpp
+std::string PasswordManager::xorEncryptDecrypt(const std::string &data, const std::string &key) {
+    std::string result = data;
+    for (size_t i = 0; i < data.size(); i++) {
+        result[i] = data[i] ^ key[i % key.size()];
+    }
+    return result;
+}
+```
+
+### How it works
+
+1. **Character-by-character operation**: Each character in the password is XORed with the corresponding character from the master password
+2. **Key repetition**: The master password key repeats using modulo (`i % key.size()`) to handle passwords longer than the master password
+3. **Symmetric operation**: The same function both encrypts and decrypts (XOR is its own inverse)
+
+<Info>
+Because XOR is symmetric, `xorEncryptDecrypt(xorEncryptDecrypt(data, key), key)` returns the original data.
+</Info>
+
+### Example
+
+If your master password is "secret" and you're encrypting the password "mypass123":
+
+```
+Plaintext:  m   y   p   a   s   s   1   2   3
+Key:        s   e   c   r   e   t   s   e   c
+Encrypted:  (m^s)(y^e)(p^c)(a^r)(s^e)(s^t)(1^s)(2^e)(3^c)
+```
+
+The key repeats when the password is longer than the master password.
+
+## Security limitations
+
+<Warning>
+XOR encryption with a repeating key is **not cryptographically secure** and should not be used to protect sensitive data against determined attackers.
+</Warning>
+
+### Known vulnerabilities
+
+<Accordion title="Pattern analysis">
+If an attacker knows or can guess part of the plaintext, they can derive the corresponding portion of the master password. For example, if they know a password starts with "pass", they can XOR the encrypted bytes with "pass" to get the first 4 characters of your master password.
+</Accordion>
+
+<Accordion title="Key reuse">
+The master password repeats throughout the encryption. This creates patterns in the ciphertext that can be exploited with frequency analysis, especially for longer passwords.
+</Accordion>
+
+<Accordion title="No authentication">
+XOR encryption provides no integrity checking. An attacker could modify the encrypted file, and the application would decrypt it without detecting tampering.
+</Accordion>
+
+<Accordion title="File system security">
+The encrypted file (`savefile.dat`) is only as secure as your file system permissions. Anyone with read access to the file can attempt to decrypt it.
+</Accordion>
+
+## What XOR encryption protects against
+
+Despite its limitations, XOR encryption does provide protection against:
+
+- **Casual viewing**: Someone who accidentally opens `savefile.dat` won't see plaintext passwords
+- **Simple file recovery**: Deleted passwords can't be easily recovered with basic file recovery tools
+- **Shoulder surfing**: The data file doesn't expose passwords when viewed in a text editor
+
+<Note>
+passwddotexe is designed as an educational project and local convenience tool. For production use or sensitive data, consider using a password manager with industry-standard encryption like AES-256.
+</Note>
+
+## Best practices
+
+1. **Strong master password**: Use a long, unique master password. The longer your master password, the longer the XOR key pattern
+2. **File permissions**: Restrict read access to `savefile.dat` using appropriate file system permissions
+3. **Secure environment**: Only use passwddotexe on systems you trust and control
+4. **Understand the trade-offs**: This tool prioritizes simplicity and learning over maximum security
+
+## Implementation details
+
+The encryption is applied in two places:
+
+- **When saving** (`PasswordManager.cpp:59`): Passwords are encrypted before writing to the file
+- **When loading** (`PasswordManager.cpp:43`): Encrypted passwords are decrypted after reading from the file
+
+Account names and usernames are stored in **plaintext** - only the password field is encrypted.

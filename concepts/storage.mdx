@@ -1,0 +1,164 @@
+---
+title: Storage format
+description: Understanding how passwords are persisted to disk in savefile.dat
+---
+
+## Overview
+
+passwddotexe stores all password entries in a single flat file called `savefile.dat`. The format is simple, text-based, and uses pipe delimiters to separate fields.
+
+## File location
+
+By default, the storage file is named `savefile.dat` and is created in the same directory where you run the passwddotexe executable. The filename is passed to the `PasswordManager` constructor in `PasswordManager.cpp:8-13`:
+
+```cpp
+PasswordManager::PasswordManager(const std::string &file, const std::string &masterPwd)
+    : filename(file), masterPassword(masterPwd)
+{
+    // Initialize random seed for the password generator
+    std::srand(static_cast<unsigned int>(std::time(0)));
+}
+```
+
+## File format structure
+
+Each line in `savefile.dat` represents a single password entry with three fields separated by pipe (`|`) characters:
+
+```
+account|username|encrypted_password
+```
+
+### Example
+
+```
+github|johndoe|X^R[P
+mygmail|john.doe@gmail.com|T\YZQ
+netflix|johndoe123|W_XY
+```
+
+<Info>
+The encrypted password field contains binary data that may not display properly in a text editor. Only the password is encrypted - account names and usernames are stored in plaintext.
+</Info>
+
+## Saving entries
+
+The `saveEntries()` function in `PasswordManager.cpp:51-64` writes all entries to disk:
+
+```cpp
+bool PasswordManager::saveEntries() {
+    std::ofstream file(filename, std::ios::trunc);
+    if (!file.is_open()) {
+        std::cerr << "Failed to open file for writing." << std::endl;
+        return false;
+    }
+    // Save each entry with fields separated by '|'
+    for (const auto &entry : entries) {
+        std::string encryptedPassword = xorEncryptDecrypt(entry.password, masterPassword);
+        file << entry.account << "|" << entry.username << "|" << encryptedPassword << "\n";
+    }
+    file.close();
+    return true;
+}
+```
+
+### Key behaviors
+
+- **Truncate mode** (`std::ios::trunc`): The entire file is overwritten each time, not appended to
+- **In-memory storage**: All entries are kept in a `vector<PasswordEntry>` and written together
+- **Automatic saves**: The file is saved after every add or delete operation
+- **Encryption**: Only the password field is encrypted using the master password
+
+## Loading entries
+
+The `loadEntries()` function in `PasswordManager.cpp:23-49` reads the file when the application starts:
+
+```cpp
+bool PasswordManager::loadEntries() {
+    std::ifstream file(filename);
+    if (!file.is_open()) {
+        // File does not exist yet (first run) – not an error.
+        return true;
+    }
+    entries.clear();
+    std::string line;
+    while (std::getline(file, line)) {
+        std::istringstream iss(line);
+        std::string account, username, encryptedPassword;
+        // Using '|' as a delimiter
+        if (std::getline(iss, account, '|') &&
+            std::getline(iss, username, '|') &&
+            std::getline(iss, encryptedPassword))
+        {
+            PasswordEntry entry;
+            entry.account = account;
+            entry.username = username;
+            // Decrypt the stored password using the master password.
+            entry.password = xorEncryptDecrypt(encryptedPassword, masterPassword);
+            entries.push_back(entry);
+        }
+    }
+    file.close();
+    return true;
+}
+```
+
+### Key behaviors
+
+- **First run handling**: If the file doesn't exist, it returns `true` without error (new installation)
+- **Line-by-line parsing**: Each line is parsed using `std::getline` with the pipe delimiter
+- **Automatic decryption**: Passwords are decrypted immediately upon loading
+- **Validation**: Malformed lines (missing fields) are silently skipped
+
+<Warning>
+If you use the wrong master password, the file will still load but the decrypted passwords will be gibberish. There is no integrity check to detect incorrect master passwords.
+</Warning>
+
+## Data structure
+
+In memory, entries are stored as a vector of `PasswordEntry` structs defined in `PasswordManager.h:14-20`:
+
+```cpp
+struct PasswordEntry {
+    string account;
+    string username;
+    string password;
+};
+```
+
+The `PasswordManager` class maintains this vector in `PasswordManager.h:28`:
+
+```cpp
+vector<PasswordEntry> entries;
+```
+
+## Limitations and considerations
+
+<Accordion title="No backup or versioning">
+Every save operation completely overwrites the file. If corruption occurs during a write, all data may be lost. Consider manually backing up `savefile.dat` periodically.
+</Accordion>
+
+<Accordion title="No concurrent access">
+The application doesn't implement file locking. Running multiple instances that modify the same file will cause data loss.
+</Accordion>
+
+<Accordion title="Delimiter conflicts">
+If an account name or username contains a pipe character (`|`), it will break the parsing. The application doesn't escape or validate these characters.
+</Accordion>
+
+<Accordion title="Plaintext metadata">
+Account names and usernames are visible to anyone who can read the file. Only passwords are encrypted.
+</Accordion>
+
+<Note>
+The simple flat-file format makes it easy to understand and debug, but isn't suitable for large-scale use. For hundreds of entries, consider a database-backed solution.
+</Note>
+
+## File operations summary
+
+| Operation | Triggers save | File mode |
+|-----------|---------------|------------|
+| Add entry | Yes | Truncate |
+| Delete entry | Yes | Truncate |
+| Retrieve entry | No | - |
+| List entries | No | - |
+| Application start | No (load only) | Read |
